@@ -96,8 +96,8 @@ export function VideoCard({ video, user }: { video: Video; user: User }) {
   };
 
   return (
-    <article className="snap-start flex h-[100dvh] w-full items-center justify-center sm:px-4">
-      <div className="relative h-full w-full overflow-hidden bg-surface sm:h-[88vh] sm:max-h-[880px] sm:w-[440px] sm:rounded-xl sm:border sm:border-white/10">
+    <article className="snap-start flex h-full w-full items-center justify-center lg:px-4">
+      <div className="relative h-full w-full overflow-hidden bg-surface lg:h-[88vh] lg:max-h-[880px] lg:w-[440px] lg:rounded-xl lg:border lg:border-white/10">
         <video
           ref={ref}
           src={video.src}

@@ -1,72 +1,76 @@
 # tiktok-clone
 
-An educational, non-affiliated frontend study of a short-video web app — built with Next.js, TypeScript, Tailwind CSS, Framer Motion, Lenis and Zustand.
+A frontend study of a short video site. Built with Next.js, TypeScript and Tailwind CSS. It is a UI clone made for learning, not a product.
 
-> **Disclaimer:** This project is a UI/architecture study. It is **not affiliated with, endorsed by, or connected to TikTok or ByteDance.** All media are openly licensed demo clips; all icons are original recreations. There is no backend, no real accounts, no live feed and no uploaded content.
+This project is not affiliated with TikTok or ByteDance. There is no backend, no database and no real accounts. All videos are free demo clips. Likes, follows and comments are mock data that live in your browser.
 
-**Live demo:** https://tiktok-clone-por.vercel.app
+- Live demo: https://tiktok-clone-por.vercel.app
+- Source: https://github.com/christpor/tiktok-clone
 
-**Repository:** https://github.com/christpor/tiktok-clone
+## Install and run
 
----
-
-## What is included
-
-- **For You / Following** vertical snap-scroll feeds with in-view autoplay, like, comment, save, share, follow.
-- **Explore** with Trending / Hashtags / Creators tabs and a suggested-accounts rail.
-- **Search** with live results across videos and accounts.
-- **Profile** routes (`/@handle`) with stats and Videos / Liked tabs.
-- **Video detail** (`/@handle/video/:id`) with comments and action bar.
-- **Upload**, **Messages**, **LIVE**, **Settings** interactive shells.
-- **Login / Signup** with Zod validation (client-only, mock).
-- **Hashtag** (`/tag/:tag`), **Sound** (`/music/:id`), **About**, **Legal**, custom **404**.
-- Fully responsive at **375 / 768 / 1440** with a mobile drawer, bottom tab bar and `data-lenis-prevent` scroll isolation.
-
-## Routes
-
-`/` · `/foryou` · `/following` · `/explore` · `/search` · `/upload` · `/messages` · `/live` · `/settings` · `/login` · `/signup` · `/about` · `/legal/:doc` · `/tag/:tag` · `/music/:id` · `/@:handle` · `/@:handle/video/:id`
-
-## Architecture
-
-```
-src/
-  app/                 routes (App Router, static export)
-  components/common/   Sidebar, Header, MobileDrawer, MobileTabBar, RightRail, AppFrame, Providers
-  components/ui/       Button, Avatar, VideoCard, CommentSheet, VideoGrid, ActionBar, icons
-  features/            feed, explore, search, profile, video, upload, messages, live, settings, auth
-  data/                typed seed data (users, videos, comments, hashtags, threads, legal, routes)
-  types/               Zod schemas + inferred types
-  styles/              Tailwind entry + design tokens
-  lib/                 store (Zustand), format helpers
-public/assets/         videos, posters, avatars, covers (bundled demo media)
-scripts/               fetch-assets.mjs, verify-routes.mjs
-```
-
-## Development
+<details>
+<summary>Run locally with pnpm (recommended)</summary>
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:3000
-pnpm typecheck      # tsc --noEmit
-pnpm build          # static export to out/
-pnpm start          # serve out/ on :4173
-pnpm verify         # Playwright: route status, 375/1440 overflow, emoji scan, screenshots
+pnpm dev
 ```
 
-## Verification
+Open http://localhost:3000.
 
-`pnpm verify` builds nothing itself; run it after `pnpm build`. It discovers every exported route, loads each at 375px and 1440px, asserts HTTP < 400, no uncaught page errors, no horizontal overflow, scans `src/` for emojis, and captures screenshots to `.scratchpad/screens/`.
+</details>
 
-## Media credits
+<details>
+<summary>Build a static site</summary>
 
-- `clip-1` — flower sample video, MDN interactive examples (CC0).
-- `clip-2` `clip-3` — Sintel / Big Buck Bunny trailers, Blender Foundation (CC BY 3.0).
-- `clip-4` `clip-5` — Big Buck Bunny 10s clips, Blender Foundation (CC BY 3.0), via test-videos.co.uk.
-- Avatars — i.pravatar.cc placeholder portraits (demo only).
-- Covers — Lorem Picsum (Unsplash-sourced) demo images.
+```bash
+pnpm build     # writes static files to out/
+pnpm start     # serves out/ on port 4173
+```
 
-TikTok's name and any third-party trademarks belong to their respective owners and are referenced only descriptively.
+The app is exported as static HTML, so it can be hosted anywhere.
+
+</details>
+
+<details>
+<summary>Check it before you trust it</summary>
+
+```bash
+pnpm typecheck   # TypeScript, strict mode
+pnpm verify      # loads every route at phone and desktop size
+```
+
+`pnpm verify` needs `pnpm build` to run first. It fails if any route returns an error, if the page scrolls sideways, if the feed hides content behind the bottom bar, or if an emoji sneaks into the source.
+
+</details>
+
+## Why it exists
+
+1. **Problem:** a full height video feed is easy to break on phones. The card can sit under the top bar and the bottom tab bar, so the share button and caption get cut off. **Fix:** the feed height subtracts the header, the tab bar and the phone safe area, and the card fills exactly that space. See `./src/components/ui/Feed.tsx` and `./src/components/ui/VideoCard.tsx`.
+2. **Problem:** a fake feed still needs to feel alive. **Fix:** each video autoplays only when it is mostly on screen, using an IntersectionObserver, and pauses when it leaves. See `./src/components/ui/VideoCard.tsx`.
+3. **Problem:** likes, saves and follows need to update across the whole app with no backend. **Fix:** one small Zustand store holds the state, and every screen reads from it. See `./src/lib/store.ts`.
+4. **Problem:** bad data should fail early, not crash the page. **Fix:** all seed data is checked with Zod schemas, and every dynamic route is generated at build time. See `./src/types/schemas.ts` and `./src/app`.
+
+## Reference
+
+- [src/app](./src/app) - all routes (App Router, static export)
+- [src/components/common](./src/components/common) - sidebar, header, mobile drawer, tab bar, right rail
+- [src/components/ui](./src/components/ui) - video card, feed, comment sheet, buttons, icons
+- [src/features](./src/features) - explore, search, profile, video, upload, messages, live, settings, auth
+- [src/data](./src/data) - typed seed data for users, videos, comments, hashtags and more
+- [src/lib/store.ts](./src/lib/store.ts) - client state
+- [scripts/verify-routes.mjs](./scripts/verify-routes.mjs) - route, overflow and occlusion check
+- [scripts/fetch-assets.mjs](./scripts/fetch-assets.mjs) - downloads the demo media into public/assets
+
+## Routes
+
+`/` `/foryou` `/following` `/explore` `/search` `/upload` `/messages` `/live` `/settings` `/login` `/signup` `/about` `/legal/:doc` `/tag/:tag` `/music/:id` `/@:handle` `/@:handle/video/:id`
+
+## Media
+
+The demo videos and images in `./public/assets` come from free sources: MDN sample clips (CC0), Blender Foundation trailers (CC BY 3.0) and placeholder avatar and cover services. They are here only to make the UI look real.
 
 ## License
 
-Code released under the MIT License. Bundled media retain their original licenses (see Media credits).
+Released under the [MIT License](./LICENSE). Bundled media keep their own licenses, listed above.

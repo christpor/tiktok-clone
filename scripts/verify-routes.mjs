@@ -191,6 +191,43 @@ async function main() {
     }
   }
 
+  // Vertical occlusion gate: feed cards must not hide content behind the fixed tab bar.
+  const feeds = routes.filter((r) => r === "/" || r === "/foryou" || r === "/following");
+  for (const route of feeds) {
+    for (const width of [375, 768]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(200);
+      const m = await page.evaluate(() => {
+        const art = document.querySelector(".snap-y article");
+        const divs = art ? [...art.querySelectorAll("div")] : [];
+        const caption = divs.find((d) => d.className.includes("bottom-4") && d.className.includes("left-4"));
+        const rail = divs.find((d) => d.className.includes("bottom-4") && d.className.includes("right-3"));
+        const tab = [...document.querySelectorAll("nav")].find((n) => n.getAttribute("aria-label") === "Mobile primary");
+        const bottom = (el) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);
+        const top = (el) => (el ? Math.round(el.getBoundingClientRect().top) : null);
+        return {
+          vh: window.innerHeight,
+          hasFeed: Boolean(art),
+          articleBottom: bottom(art),
+          captionBottom: bottom(caption),
+          railBottom: bottom(rail),
+          tabTop: top(tab),
+        };
+      });
+      if (m.hasFeed) {
+        const limit = m.tabTop != null ? m.tabTop : m.vh;
+        if (m.articleBottom != null && m.articleBottom > m.vh + 2)
+          failures.push(`${route} @${width} card bottom ${m.articleBottom} exceeds viewport ${m.vh}`);
+        if (m.railBottom != null && m.railBottom > limit + 2)
+          failures.push(`${route} @${width} action rail bottom ${m.railBottom} hidden behind bar (limit ${limit})`);
+        if (m.captionBottom != null && m.captionBottom > limit + 2)
+          failures.push(`${route} @${width} caption bottom ${m.captionBottom} hidden behind bar (limit ${limit})`);
+      }
+      await page.close();
+    }
+  }
+
   await browser.close();
   server.close();
 

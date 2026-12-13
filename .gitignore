@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel
+.scratchpad/
+playwright-report/
+test-results/
+tsconfig.tsbuildinfo

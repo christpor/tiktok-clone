@@ -14,3 +14,5 @@
 - [x] T10: motion pass (Lenis/transitions) | file: src/components/common/Providers.tsx | verify: `pnpm build`
 - [x] T11: responsive + a11y parity | file: src/components/common/MobileDrawer.tsx | verify: `node scripts/verify-routes.mjs`
 - [x] T12: deploy Vercel + push public repo | file: README.md | verify: `gh repo view christpor/tiktok-clone --json visibility -q .visibility | grep -q PUBLIC` — live https://tiktok-clone-por.vercel.app (16 routes 200, /@handle 404 gate ok)
+- [x] T13: fix mobile feed clipping behind tab bar + gate | file: src/components/ui/Feed.tsx,src/components/ui/VideoCard.tsx,scripts/verify-routes.mjs | verify: `pnpm verify` — live 390x844 card bottom 788 = tab top, rail/caption 772 (16px clear)
+

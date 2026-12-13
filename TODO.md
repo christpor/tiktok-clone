@@ -13,4 +13,4 @@
 - [x] T9: static + tag/music + 404 | file: src/app/tag,src/app/music,src/app/not-found.tsx | verify: `pnpm build`
 - [x] T10: motion pass (Lenis/transitions) | file: src/components/common/Providers.tsx | verify: `pnpm build`
 - [x] T11: responsive + a11y parity | file: src/components/common/MobileDrawer.tsx | verify: `node scripts/verify-routes.mjs`
-- [ ] T12: deploy Vercel + push public repo | file: README.md | verify: `gh repo view christpor/tiktok-clone --json visibility -q .visibility | grep -q PUBLIC`
+- [x] T12: deploy Vercel + push public repo | file: README.md | verify: `gh repo view christpor/tiktok-clone --json visibility -q .visibility | grep -q PUBLIC` — live https://tiktok-clone-por.vercel.app (16 routes 200, /@handle 404 gate ok)
